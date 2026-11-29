@@ -170,20 +170,44 @@ th,td{border-bottom-color:rgba(255,255,255,.10)}
 .chk input{width:auto}
 #fpv:empty{display:none}
 #printArea{display:none}
+@page{size:A4;margin:10mm}
 @media print{
+html{background:#fff!important}
+:root:root:root{color-scheme:light!important}
+#printArea table.keep{break-inside:avoid;page-break-inside:avoid}
 body.printing>*:not(#printArea){display:none!important}
 body.printing{background:#fff!important;color:#000!important}
 body.printing::before{display:none!important}
-body.printing #printArea{display:block!important;color:#000;background:#fff;direction:rtl;padding:8mm;font-size:12px}
-#printArea table{width:100%;border-collapse:collapse;margin:6px 0 14px;min-width:0}
-#printArea th,#printArea td{border:1px solid #888;padding:4px 7px;text-align:start;color:#000;background:#fff}
-#printArea th{background:#eee}
-#printArea h1{font-size:19px;margin:0 0 6px}
-#printArea .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
-#printArea .phead img{height:58px;width:auto;display:block}
-#printArea .phead h1{margin:0}
-#printArea h2{font-size:14px;margin:12px 0 4px}
-.pb{page-break-before:always;break-before:page}.sig{margin-top:36px;display:flex;justify-content:space-between}
+body.printing #printArea{display:block!important;color:#111;background:#fff;direction:rtl;padding:0;font-size:11.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea *{box-sizing:border-box}
+#printArea .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:6px;border-bottom:3px double #111}
+#printArea .phead img{height:56px;width:auto;display:block}
+#printArea .phead h1{margin:0;font-size:20px}
+#printArea .meta{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:11px;color:#333;margin:4px 0 10px}
+#printArea h2{font-size:13px;margin:14px 0 5px;padding:3px 8px;background:#efefef;border-inline-start:4px solid #111;break-after:avoid;page-break-after:avoid}
+#printArea table{width:100%;border-collapse:collapse;margin:0 0 6px;border:1.5px solid #111;min-width:0}
+#printArea th,#printArea td{border:1px solid #777;padding:4px 7px;text-align:start;color:#000;background:#fff;vertical-align:middle}
+#printArea thead th{background:#e3e3e3;font-weight:700;text-align:center;border-bottom:1.5px solid #111}
+#printArea tbody tr:nth-child(even) td{background:#f7f7f7}
+#printArea td.n,#printArea th.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#printArea tfoot th,#printArea tfoot td{background:#e3e3e3;font-weight:700;border-top:1.5px solid #111;text-align:center}
+#printArea tfoot th:first-child,#printArea tfoot td:first-child{text-align:start}
+#printArea tr{break-inside:avoid;page-break-inside:avoid}
+#printArea thead{display:table-header-group}
+#printArea tfoot{display:table-row-group}
+#printArea .kp{display:flex;gap:8px;margin:8px 0 4px}
+#printArea .kp>div{flex:1;border:1.5px solid #111;padding:6px 8px;text-align:center;background:#fff}
+#printArea .kp span{display:block;font-size:10.5px;color:#444}
+#printArea .kp b{font-size:17px;font-variant-numeric:tabular-nums}
+#printArea .kp .hl{background:#efefef}
+#printArea table.info th{width:20%;background:#efefef;text-align:start}
+#printArea table.calc{width:100%}
+#printArea table.calc td.n{width:30%;text-align:center}
+#printArea table.calc tr.tot th,#printArea table.calc tr.tot td{background:#e3e3e3;font-weight:700;font-size:13px;border-top:1.5px solid #111}
+#printArea .pill{display:inline-block;border:1.5px solid #111;padding:1px 10px;font-weight:700}
+.pb{page-break-before:always;break-before:page}
+#printArea .sig{margin-top:40px;display:flex;justify-content:space-between;gap:50px;break-inside:avoid;page-break-inside:avoid}
+#printArea .sig span{flex:1;border-top:1px solid #111;text-align:center;padding-top:4px;font-size:11px}
 }
 body.viewer [data-x],body.viewer [data-ax],body.viewer [data-ae],body.viewer [data-e],body.viewer [data-qa],body.viewer [data-qs],body.viewer [data-el],body.viewer [data-eb],body.viewer [data-ex],body.viewer [data-er],body.viewer [data-pp],body.viewer [data-pu],body.viewer [data-ss],body.viewer [data-co],body.viewer [data-dx],body.viewer [data-bx],body.viewer #save,body.viewer #asave,body.viewer #dsave,body.viewer #bsave,body.viewer #eadd,body.viewer #capsave,body.viewer #cosave,body.viewer #imp,body.viewer #lockbtn,body.viewer #exadd,body.viewer #exclr,body.viewer [data-exdel],body.viewer #rsave,body.viewer [data-rdel]{display:none!important}
 body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [data-e],body.locked [data-qa],body.locked [data-qs],body.locked [data-el],body.locked [data-eb],body.locked [data-ex],body.locked [data-er],body.locked [data-pp],body.locked [data-pu],body.locked [data-ss],body.locked [data-co],body.locked [data-dx],body.locked [data-bx],body.locked #capsave,body.locked #cosave{display:none!important}
@@ -620,11 +644,28 @@ $("bk").onclick=async()=>{
 function phead(t){const im=document.querySelector(".brand img");return `<div class="phead"><img src="${im?im.src:""}" alt="coya café"><h1>${t}</h1></div>`}
 function doPrint(html){const a=$("printArea");a.innerHTML=html;document.body.classList.add("printing");const done=()=>{a.innerHTML="";document.body.classList.remove("printing");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);setTimeout(()=>window.print(),80)}
 function printSlip(id){const r=PR.find(x=>x.e.id===id);if(!r)return;const e=r.e,mo=x=>x.date?x.date.slice(0,7)===month:true,A=advs.filter(a=>a.name===e.name&&mo(a)),Dx=ded.filter(a=>a.name===e.name&&mo(a)),Bx=bon.filter(a=>a.name===e.name&&mo(a));
- const list=arr=>arr.length?`<table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>السبب</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${x.date||""}</td><td>${f(x.amount)}</td><td>${esc(x.note||"—")}${x.days?` <small>(${DL[x.days]||x.days+" يوم"})</small>`:""}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(arr.reduce((a,b)=>a+num(b.amount),0))}</th><th></th></tr></tfoot></table>`:"<p>—</p>";
- doPrint(`${phead("كشف مرتب")}<p>الموظف: <b>${esc(e.name)}</b> &nbsp; الشهر: <b>${mlabel(month)}</b></p><table><tr><th>المرتب الشهري</th><td>${f(r.s)}</td><th>أيام الشغل</th><td>${r.w?r.w.days:"كل الشهر"}</td></tr><tr><th>المرتب المستحق</th><td>${f(r.base)}</td><th>الصافي</th><td><b>${f(r.net)}</b></td></tr></table><h2>السلف</h2>${list(A)}<h2>الخصومات</h2>${list(Dx)}<h2>الزيادات</h2>${list(Bx)}<p>حالة الدفع: <b>${r.pd?"اتدفع "+(r.pd.date||""):"لم يُدفع بعد"}</b></p><div class="sig"><span>توقيع الموظف: ..................</span><span>توقيع المسؤول: ..................</span></div>`)}
-function monthReport(){const D=days.filter(inM).sort((a,b)=>a.date<b.date?-1:1),S=D.reduce((x,d)=>x+tot(d),0),E=D.reduce((x,d)=>x+num(d.exp),0),V=D.reduce((x,d)=>x+num(d.visa),0);const cp=capOf(month);
+ const sum=arr=>arr.reduce((a,b)=>a+num(b.amount),0);
+ const list=(t,arr)=>arr.length?`<h2>${t}</h2><table><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>السبب / ملاحظة</th></tr></thead><tbody>${arr.slice().sort((a,b)=>(a.date||"")<(b.date||"")?-1:1).map(x=>`<tr><td>${x.date||"—"}</td><td class="n">${f(x.amount)}</td><td>${esc(x.note||"—")}${x.days?` <small>(${DL[x.days]||x.days+" يوم"})</small>`:""}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(sum(arr))}</th><th></th></tr></tfoot></table>`:"";
+ doPrint(`${phead("كشف مرتب")}
+<div class="meta"><span></span><span>تاريخ الطباعة: <b>${today}</b></span></div>
+<table class="info"><tr><th>الموظف</th><td><b>${esc(e.name)}</b></td><th>الشهر</th><td>${mlabel(month)}</td></tr><tr><th>أيام الشغل</th><td>${r.w?r.w.days+" يوم":"كل الشهر"}</td><th>حالة الدفع</th><td>${r.pd?"اتدفع "+(r.pd.date||""):"لم يُدفع بعد"}</td></tr></table>
+<h2>حساب المرتب</h2>
+<table class="calc"><tbody><tr><th>المرتب الشهري</th><td class="n">${f(r.s)}</td></tr><tr><th>المرتب المستحق (حسب أيام الشغل)</th><td class="n">${f(r.base)}</td></tr><tr><th>(−) السلف</th><td class="n">${f(r.a)}</td></tr><tr><th>(−) الخصومات</th><td class="n">${f(r.d)}</td></tr><tr><th>(+) الزيادات</th><td class="n">${f(r.b)}</td></tr><tr class="tot"><th>صافي المستحق</th><td class="n">${f(r.net)}</td></tr></tbody></table>
+${list("السلف",A)}${list("الخصومات",Dx)}${list("الزيادات",Bx)}
+<div class="sig"><span>توقيع الموظف</span><span>توقيع المسؤول</span></div>`)}
+
+function monthReport(){const D=days.filter(inM).sort((a,b)=>a.date<b.date?-1:1),S=D.reduce((x,d)=>x+tot(d),0),E=D.reduce((x,d)=>x+num(d.exp),0),V=D.reduce((x,d)=>x+num(d.visa),0),N=S-E,C=N-V;const cp=capOf(month);
  const {m:cm,s:cs}=catSum(D),un=Math.max(0,E-cs),crows=[...CATS.map(c=>[c,cm[c]||0]).filter(x=>x[1]>0),...(un>0?[["غير مصنف",un]]:[])].sort((a,b)=>b[1]-a[1]),it=expItems(D);
- doPrint(`${phead("كشف شهر "+mlabel(month))}<p>تاريخ الطباعة: ${today}</p><h2>الملخص</h2><table><tr><th>إجمالي المبيعات</th><td>${f(S)}</td><th>المصروفات</th><td>${f(E)}</td><th>الصافي</th><td>${f(S-E)}</td></tr><tr><th>كاش في الدرج</th><td>${f(S-E-V)}</td><th>فيزا</th><td>${f(V)}</td><th></th><td></td></tr></table><h2>المرتبات</h2><table><thead><tr><th>الموظف</th><th>المرتب</th><th>المستحق</th><th>السلف</th><th>الخصومات</th><th>الزيادات</th><th>الصافي</th><th>الدفع</th></tr></thead><tbody>${PR.map(r=>`<tr><td>${esc(r.e.name)}</td><td>${f(r.s)}</td><td>${f(r.base)}</td><td>${f(r.a)}</td><td>${f(r.d)}</td><td>${f(r.b)}</td><td><b>${f(r.net)}</b></td><td>${r.pd?"اتدفع":"لسه"}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(PR.reduce((a,r)=>a+num(r.s),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.base),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.a),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.d),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.b),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.net),0))}</th><th></th></tr></tfoot></table><h2>اليومية</h2><table><thead><tr><th>التاريخ</th><th>إجمالي المبيعات</th><th>منها فيزا</th><th>مصروفات</th><th>الصافي</th><th>كاش في الدرج</th><th>ملاحظات</th></tr></thead><tbody>${D.map(d=>`<tr><td>${d.date}</td><td>${f(tot(d))}</td><td>${f(d.visa)}</td><td>${f(d.exp)}</td><td>${f(tot(d)-num(d.exp))}</td><td>${f(tot(d)-num(d.exp)-num(d.visa))}</td><td>${esc(d.note)}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(S)}</th><th>${f(V)}</th><th>${f(E)}</th><th>${f(S-E)}</th><th>${f(S-E-V)}</th><th></th></tr></tfoot></table>${crows.length?`<h2>المصروفات حسب البند</h2><table><thead><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr></thead><tbody>${crows.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${f(v)}</td><td>${E?Math.round(v/E*100):0}%</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(E)}</th><th></th></tr></tfoot></table>`:""}${it.length?`<h2>تفصيل المصروفات</h2><table><thead><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${it.map(x=>`<tr><td>${x.date||""}</td><td>${esc(x.c)}</td><td>${f(x.a)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`:""}<div style="${(cp.has||cp.outs.length)?'':'display:none'}"><div class="pb"></div>${phead("العهدة")}<p>الشهر: <b>${mlabel(month)}</b> &nbsp;|&nbsp; عهدة الشهر: <b>${f(cp.open)}</b> &nbsp;|&nbsp; المصروف منها: <b>${f(cp.spent)}</b> &nbsp;|&nbsp; المتبقي: <b>${f(cp.left)}</b></p><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${cp.outs.length?cp.outs.map(o=>`<tr><td>${o.date||""}</td><td>${f(o.amount)}</td><td>${esc(o.note)}</td></tr>`).join(""):'<tr><td colspan="3">—</td></tr>'}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(cp.spent)}</th><th></th></tr></tfoot></table><div class="sig"><span>توقيع المسؤول: ..................</span></div></div>`)}
+ const P=k=>PR.reduce((a,r)=>a+num(r[k]),0);
+ doPrint(`${phead("كشف شهر "+mlabel(month))}
+<div class="meta"><span>الشهر: <b>${mlabel(month)}</b></span><span>عدد الأيام المسجلة: <b>${D.length}</b></span><span>تاريخ الطباعة: <b>${today}</b></span></div>
+<div class="kp"><div><span>إجمالي المبيعات</span><b>${f(S)}</b></div><div><span>المصروفات</span><b>${f(E)}</b></div><div class="hl"><span>صافي الربح</span><b>${f(N)}</b></div><div><span>كاش في الدرج</span><b>${f(C)}</b></div><div><span>فيزا</span><b>${f(V)}</b></div></div>
+<h2>اليومية</h2>
+<table><thead><tr><th>التاريخ</th><th class="n">إجمالي المبيعات</th><th class="n">منها فيزا</th><th class="n">مصروفات</th><th class="n">الصافي</th><th class="n">كاش في الدرج</th><th>ملاحظات</th></tr></thead><tbody>${D.length?D.map(d=>`<tr><td>${d.date}</td><td class="n">${f(tot(d))}</td><td class="n">${f(d.visa)}</td><td class="n">${f(d.exp)}</td><td class="n">${f(tot(d)-num(d.exp))}</td><td class="n">${f(tot(d)-num(d.exp)-num(d.visa))}</td><td>${esc(d.note)}</td></tr>`).join(""):'<tr><td colspan="7" style="text-align:center">مفيش أيام مسجلة.</td></tr>'}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(S)}</th><th class="n">${f(V)}</th><th class="n">${f(E)}</th><th class="n">${f(N)}</th><th class="n">${f(C)}</th><th></th></tr></tfoot></table>
+${crows.length?`<h2>المصروفات حسب البند</h2><table class="keep"><thead><tr><th>البند</th><th class="n">المبلغ</th><th class="n">النسبة من المصروفات</th></tr></thead><tbody>${crows.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="n">${f(v)}</td><td class="n">${E?Math.round(v/E*100):0}%</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(E)}</th><th></th></tr></tfoot></table>`:""}
+${PR.length?`<h2>المرتبات</h2><table class="keep"><thead><tr><th>الموظف</th><th class="n">المرتب</th><th class="n">المستحق</th><th class="n">السلف</th><th class="n">الخصومات</th><th class="n">الزيادات</th><th class="n">الصافي</th><th class="n">الدفع</th></tr></thead><tbody>${PR.map(r=>`<tr><td>${esc(r.e.name)}</td><td class="n">${f(r.s)}</td><td class="n">${f(r.base)}</td><td class="n">${f(r.a)}</td><td class="n">${f(r.d)}</td><td class="n">${f(r.b)}</td><td class="n"><b>${f(r.net)}</b></td><td class="n">${r.pd?"اتدفع":"لسه"}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(P("s"))}</th><th class="n">${f(P("base"))}</th><th class="n">${f(P("a"))}</th><th class="n">${f(P("d"))}</th><th class="n">${f(P("b"))}</th><th class="n">${f(P("net"))}</th><th></th></tr></tfoot></table>`:""}
+${it.length?`<h2>تفصيل المصروفات</h2><table><thead><tr><th>التاريخ</th><th>البند</th><th class="n">المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${it.map(x=>`<tr><td>${x.date||""}</td><td>${esc(x.c)}</td><td class="n">${f(x.a)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`:""}
+<div style="${(cp.has||cp.outs.length)?'':'display:none'}"><div class="pb"></div>${phead("العهدة")}<div class="meta"><span>الشهر: <b>${mlabel(month)}</b></span><span>تاريخ الطباعة: <b>${today}</b></span></div><div class="kp"><div><span>عهدة الشهر</span><b>${f(cp.open)}</b></div><div><span>المصروف منها</span><b>${f(cp.spent)}</b></div><div class="hl"><span>المتبقي</span><b>${f(cp.left)}</b></div></div><table class="keep"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${cp.outs.length?cp.outs.map(o=>`<tr><td>${o.date||""}</td><td class="n">${f(o.amount)}</td><td>${esc(o.note)}</td></tr>`).join(""):'<tr><td colspan="3" style="text-align:center">—</td></tr>'}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(cp.spent)}</th><th></th></tr></tfoot></table><div class="sig"><span>توقيع المسؤول</span></div></div>`)}
 $("prm").onclick=monthReport;
 $("mnew").onchange=e=>{const v=e.target.value;if(v){xm.push(v);month=v;render()}e.target.value=""};
 
