@@ -159,6 +159,16 @@ th,td{border-bottom-color:rgba(255,255,255,.10)}
 #login h2{text-align:center}
 .tabs button[aria-selected="true"]{box-shadow:0 2px 0 var(--sales)}
 ::selection{background:rgba(255,180,31,.35)}
+.kpi.split{grid-column:span 2}
+@media(max-width:360px){.kpi.split{grid-column:auto}}
+.kpi.split .sp{display:flex;gap:16px;margin-top:6px}
+.kpi.split .sp>div{flex:1}
+.kpi.split .sp span{display:block}
+.kpi.split .sp b{font-size:1.3rem}
+.chk{display:flex;gap:22px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.chk label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;margin:0}
+.chk input{width:auto}
+#fpv:empty{display:none}
 #printArea{display:none}
 @media print{
 body.printing>*:not(#printArea){display:none!important}
@@ -216,8 +226,8 @@ body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [da
 <div class="chart"><svg id="chart" viewBox="0 0 720 260" role="img" aria-label="رسم بياني يومي"></svg></div></div>
 <div class="box"><h2>المصروفات حسب البند</h2><div id="cats"></div></div>
 <div class="box tw"><h2>مقارنة بالشهر اللي قبله</h2><div id="cmp"></div></div>
-<div class="note">السلفيات داخلة في المصروفات أصلاً، فصافي الربح = المبيعات − المصروفات.</div>
-<div class="box tw" style="margin-top:18px"><h2>ملخص كل الشهور</h2><table><thead><tr><th>الشهر</th><th class="n">مبيعات</th><th class="n">مصروفات</th><th class="n">الصافي</th><th class="n">سلفيات</th></tr></thead><tbody id="mrows"></tbody></table></div>
+<div class="note">السلفيات داخلة في المصروفات أصلاً، فصافي الربح = المبيعات − المصروفات. والفيزا داخلة في إجمالي المبيعات أصلاً (مش بتتجمع تاني)، فالكاش في الدرج = الصافي − الفيزا.</div>
+<div class="box tw" style="margin-top:18px"><h2>ملخص كل الشهور</h2><table><thead><tr><th>الشهر</th><th class="n">مبيعات</th><th class="n">مصروفات</th><th class="n">الصافي</th><th class="n">منه كاش</th><th class="n">منه فيزا</th><th class="n">سلفيات</th></tr></thead><tbody id="mrows"></tbody></table></div>
 <div class="box"><h2>قفل الشهر</h2><div id="lockinfo" class="msg" style="margin-bottom:8px"></div><button class="btn" id="lockbtn">قفل الشهر</button></div>
 <details class="box"><summary style="cursor:pointer;font-weight:700">المستخدمين والصلاحيات</summary>
 <p class="msg" style="margin:8px 0">عشان تدي حد صلاحية <b>عرض فقط</b>: اعمل له حساب من Firebase Console ← Authentication، وبعدين الصق الـ UID بتاعه هنا. الحساب اللي مش متسجل هنا بيبقى تعديل كامل.</p>
@@ -239,12 +249,14 @@ body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [da
 <section class="panel" id="b" hidden><div class="box"><h2 id="fh">تسجيل يوم جديد</h2>
 <div class="form">
 <div><label for="fd">التاريخ</label><input type="date" id="fd"></div>
-<div><label for="fc">مبيعات الكاش</label><input id="fc" inputmode="decimal" placeholder="0"></div>
-<div><label for="fv">مبيعات الفيزا</label><input id="fv" inputmode="decimal" placeholder="0"></div>
+<div><label for="fc">إجمالي المبيعات (شامل الفيزا)</label><input id="fc" inputmode="decimal" placeholder="0"></div>
+<div><label for="fv">منها فيزا</label><input id="fv" inputmode="decimal" placeholder="0"></div>
+<div class="chk"><label><input type="checkbox" id="fns"> مفيش مبيعات اليوم ده</label><label><input type="checkbox" id="fnv"> مفيش فيزا اليوم ده</label></div>
 <div><label for="fe">المصروفات</label><input id="fe" inputmode="decimal" placeholder="0"></div>
 <div><label for="fn">ملاحظات</label><input id="fn"></div>
 <div><button class="btn" id="save">حفظ اليوم</button> <button class="btn g" id="clr">مسح</button></div>
 </div>
+<div id="fpv" class="note" style="margin-top:12px"></div>
 <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
 <b>تفصيل المصروفات — صرفت على إيه؟</b>
@@ -257,7 +269,7 @@ body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [da
 <p class="msg">لو سجلت تاريخ متسجل قبل كده، الأرقام الجديدة بتحل محل القديمة.</p></div></section>
 
 <section class="panel" id="c" hidden><div class="box tw"><table>
-<thead><tr><th>التاريخ</th><th class="n">كاش</th><th class="n">فيزا</th><th class="n">مصروفات</th><th class="n">الصافي</th><th>ملاحظات</th><th></th></tr></thead>
+<thead><tr><th>التاريخ</th><th class="n">إجمالي المبيعات</th><th class="n">منها فيزا</th><th class="n">مصروفات</th><th class="n">الصافي</th><th class="n">كاش في الدرج</th><th>ملاحظات</th><th></th></tr></thead>
 <tbody id="rows"></tbody><tfoot id="foot"></tfoot></table><div id="empty" class="msg"></div></div></section>
 
 <section class="panel" id="d" hidden>
@@ -348,7 +360,7 @@ const AUDN={days:"يوم",advances:"سلفة",employees:"موظف",deductions:"�
 function audDesc(col,d){
  d=d||{};
  const S=v=>esc(String(v??""));
- if(col==="days")return (d.date||"")+" · مبيعات "+f(num(d.cash)+num(d.visa))+" · مصروفات "+f(num(d.exp))+((d.exps&&d.exps.length)?" · "+d.exps.length+" بند":"");
+ if(col==="days")return (d.date||"")+" · مبيعات "+f(num(d.cash)+num(d.visa))+" · فيزا "+f(num(d.visa))+" · مصروفات "+f(num(d.exp))+((d.exps&&d.exps.length)?" · "+d.exps.length+" بند":"");
  if(col==="advances")return S(d.name)+" · "+f(num(d.amount))+" ج.م"+(d.note?" · "+S(d.note):"");
  if(col==="employees")return S(d.name)+(d.salary?" · مرتب "+f(num(d.salary)):"")+(d.left?" · مشي من "+d.left:"");
  if(col==="deductions"||col==="bonuses")return S(d.name)+" · "+f(num(d.amount))+" ج.م"+(d.date?" · "+d.date:"")+(d.note?" · "+S(d.note):"");
@@ -415,7 +427,7 @@ function render(){
  const S=D.reduce((x,d)=>x+tot(d),0),E=D.reduce((x,d)=>x+num(d.exp),0),AD=A.reduce((x,a)=>x+num(a.amount),0),V=D.reduce((x,d)=>x+num(d.visa),0);
  const N=S-E,p=x=>S?(x/S*100).toFixed(1)+"%":"0%";
  const best=D.length?D.reduce((b,d)=>tot(d)>tot(b)?d:b):null;
- $("kpis").innerHTML=[["إجمالي المبيعات",f(S),"فيزا: "+f(V),"var(--sales)"],["المصروفات",f(E),p(E)+" من المبيعات","var(--exp)"],["السلفيات",f(AD),"داخلة في المصروفات","var(--adv)"],["صافي الربح",f(N),p(N)+" من المبيعات","var(--ink)"],["متوسط اليوم",f(D.length?S/D.length:0),D.length+" يوم مسجل","var(--sales)"]].map(k=>`<div class="kpi" style="--c:${k[3]}"><small>${k[0]}</small><b>${k[1]}</b> <span>ج.م</span><br><span>${k[2]}</span></div>`).join("");
+ $("kpis").innerHTML=[["إجمالي المبيعات",f(S),"فيزا: "+f(V),"var(--sales)"],["المصروفات",f(E),p(E)+" من المبيعات","var(--exp)"],["السلفيات",f(AD),"داخلة في المصروفات","var(--adv)"],["صافي الربح",f(N),p(N)+" من المبيعات","var(--ink)"],["SPLIT"],["متوسط اليوم",f(D.length?S/D.length:0),D.length+" يوم مسجل","var(--sales)"]].map(k=>k[0]==="SPLIT"?`<div class="kpi split" style="--c:var(--exp)"><small>الصافي مقسوم</small><div class="sp"><div><span>كاش في الدرج</span><b style="color:${N-V<0?"var(--bad)":"var(--sales)"}">${f(N-V)}</b></div><div><span>فيزا</span><b style="color:var(--exp)">${f(V)}</b></div></div></div>`:`<div class="kpi" style="--c:${k[3]}"><small>${k[0]}</small><b>${k[1]}</b> <span>ج.م</span><br><span>${k[2]}</span></div>`).join("");
  
  // المصروفات حسب البند
  {const {m:cm,s:cs}=catSum(D),un=Math.max(0,E-cs),rows=[...CATS.map(c=>[c,cm[c]||0]).filter(x=>x[1]>0),...(un>0?[["غير مصنف",un]]:[])].sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rows.map(r=>r[1]));
@@ -429,8 +441,8 @@ function render(){
   g+=`<g><title>${d.date}: مبيعات ${f(tot(d))} – مصروفات ${f(d.exp)}</title><rect x="${x}" y="${T+ch-hs}" width="${w}" height="${hs}" rx="2" fill="var(--sales)"/><rect x="${x+w*.28}" y="${T+ch-he}" width="${w*.44}" height="${he}" rx="2" fill="var(--exp)"/><text x="${x+w/2}" y="${H-10}" text-anchor="middle">${+d.date.slice(8)}</text></g>`});
  $("chart").innerHTML=D.length?g:`<text x="360" y="130" text-anchor="middle" style="font-size:14px">مفيش أيام متسجلة في الشهر ده. سجّل أول يوم من تبويب "تسجيل يوم".</text>`;
  // table
- $("rows").innerHTML=D.slice().reverse().map(d=>`<tr class="${best&&d===best?"best":""}"><td>${d.date}</td><td class="n">${f(d.cash)}</td><td class="n">${f(d.visa)}</td><td class="n">${f(d.exp)}${(d.exps&&d.exps.length)?`<div class="msg" style="font-size:.75rem;line-height:1.5">${d.exps.map(x=>esc(x.c)+" "+f(x.a)).join(" · ")}</div>`:""}</td><td class="n">${f(tot(d)-num(d.exp))}</td><td>${esc(d.note)}</td><td><button class="lk" data-e="${d.id}">تعديل</button><button class="lk d" data-x="${d.id}">حذف</button></td></tr>`).join("");
- $("foot").innerHTML=D.length?`<tr><td><b>الإجمالي</b></td><td class="n"><b>${f(S-V)}</b></td><td class="n"><b>${f(V)}</b></td><td class="n"><b>${f(E)}</b></td><td class="n"><b>${f(N)}</b></td><td colspan="2"></td></tr>`:"";
+ $("rows").innerHTML=D.slice().reverse().map(d=>`<tr class="${best&&d===best?"best":""}"><td>${d.date}</td><td class="n">${f(tot(d))}</td><td class="n">${f(d.visa)}</td><td class="n">${f(d.exp)}${(d.exps&&d.exps.length)?`<div class="msg" style="font-size:.75rem;line-height:1.5">${d.exps.map(x=>esc(x.c)+" "+f(x.a)).join(" · ")}</div>`:""}</td><td class="n">${f(tot(d)-num(d.exp))}</td><td class="n">${f(tot(d)-num(d.exp)-num(d.visa))}</td><td>${esc(d.note)}</td><td><button class="lk" data-e="${d.id}">تعديل</button><button class="lk d" data-x="${d.id}">حذف</button></td></tr>`).join("");
+ $("foot").innerHTML=D.length?`<tr><td><b>الإجمالي</b></td><td class="n"><b>${f(S)}</b></td><td class="n"><b>${f(V)}</b></td><td class="n"><b>${f(E)}</b></td><td class="n"><b>${f(N)}</b></td><td class="n"><b>${f(N-V)}</b></td><td colspan="2"></td></tr>`:"";
  $("empty").textContent=D.length?"اليوم المظلل هو أعلى يوم مبيعات.":"مفيش أيام متسجلة.";
  // advances
  const by={};A.forEach(a=>by[a.name]=(by[a.name]||0)+num(a.amount));
@@ -464,7 +476,7 @@ function render(){
  const cu=agg(month),pr=agg(pm);
  const row=(lab,cv,pv,goodUp)=>{const df=cv-pv,pc=pv?Math.round(df/pv*100):null,up=df>0,good=df===0?null:(up===goodUp);return `<tr><td>${lab}</td><td class="n">${f(cv)}</td><td class="n">${f(pv)}</td><td class="n" style="color:${good===null?"var(--muted)":good?"var(--sales)":"var(--bad)"}">${df===0?"—":(up?"▲ ":"▼ ")+f(Math.abs(df))+(pc===null?"":" ("+Math.abs(pc)+"%)")}</td></tr>`};
  $("cmp").innerHTML=pr.n?`<table style="min-width:420px"><thead><tr><th></th><th class="n">${mlabel(month)}</th><th class="n">${mlabel(pm)}</th><th class="n">الفرق</th></tr></thead><tbody>${row("المبيعات",cu.s,pr.s,true)}${row("المصروفات",cu.e,pr.e,false)}${row("الصافي",cu.net,pr.net,true)}${row("متوسط المبيعات في اليوم",cu.avg,pr.avg,true)}${row("متوسط المصروفات في اليوم",cu.ea,pr.ea,false)}${row("السلفيات",cu.adv,pr.adv,false)}${row("الأيام المسجلة",cu.n,pr.n,true)}</tbody></table><p class="msg">عدد الأيام المسجلة مختلف بين الشهرين، فقارن بالمتوسط في اليوم.</p>`:'<p class="msg">مفيش بيانات للشهر اللي قبله للمقارنة.</p>'}
- $("mrows").innerHTML=allM.map(m=>{const dd=days.filter(d=>d.date&&d.date.slice(0,7)===m);const s=dd.reduce((x,d)=>x+tot(d),0),e=dd.reduce((x,d)=>x+num(d.exp),0),a=advs.filter(x=>inMonth(x,m)).reduce((x,y)=>x+num(y.amount),0);return `<tr><td>${mlabel(m)}</td><td class="n">${f(s)}</td><td class="n">${f(e)}</td><td class="n">${f(s-e)}</td><td class="n">${f(a)}</td></tr>`}).join("");
+ $("mrows").innerHTML=allM.map(m=>{const dd=days.filter(d=>d.date&&d.date.slice(0,7)===m);const s=dd.reduce((x,d)=>x+tot(d),0),e=dd.reduce((x,d)=>x+num(d.exp),0),vv=dd.reduce((x,d)=>x+num(d.visa),0),a=advs.filter(x=>inMonth(x,m)).reduce((x,y)=>x+num(y.amount),0);return `<tr><td>${mlabel(m)}</td><td class="n">${f(s)}</td><td class="n">${f(e)}</td><td class="n">${f(s-e)}</td><td class="n">${f(s-e-vv)}</td><td class="n">${f(vv)}</td><td class="n">${f(a)}</td></tr>`}).join("");
  // قفل الشهر والصلاحيات
  $("lockinfo").innerHTML=LK?`<b style="color:var(--bad)">مقفول</b>${(locks.find(x=>x.id===month)||{}).at?" من "+esc((locks.find(x=>x.id===month)||{}).at):""} — مفيش تسجيل أو تعديل أو حذف في الشهر ده.`:"مفتوح — تقدر تسجل وتعدّل عادي.";
  $("lockbtn").textContent=LK?"فتح الشهر للتعديل":"قفل الشهر (خلص خلاص)";$("lockbtn").className=LK?"btn g":"btn";
@@ -491,12 +503,20 @@ function exRow(v){v=v||{};const d=document.createElement("div");d.className="exr
  d.querySelector("[data-exa]").oninput=exSync;
  d.querySelector("[data-exdel]").onclick=()=>{d.remove();exSync()};
  $("exrows").appendChild(d);return d}
-function exSync(){const rows=[...$("exrows").querySelectorAll(".exr")],sum=rows.reduce((x,r)=>x+num(r.querySelector("[data-exa]").value),0);
+function exSync(){setTimeout(fpv,0);const rows=[...$("exrows").querySelectorAll(".exr")],sum=rows.reduce((x,r)=>x+num(r.querySelector("[data-exa]").value),0);
  if(rows.length){$("fe").value=sum||"";$("fe").readOnly=true;$("exhint").textContent="إجمالي المصروفات من البنود: "+f(sum)+" ج.م"}
  else{$("fe").readOnly=false;$("exhint").textContent="لو ضفت بنود، إجمالي المصروفات بيتحسب منها أوتوماتيك. البنود القديمة بتظهر \"غير مصنف\" لحد ما تفصّلها."}}
 function exRead(){return [...$("exrows").querySelectorAll(".exr")].map(r=>({c:r.querySelector("[data-exc]").value,a:num(r.querySelector("[data-exa]").value),n:r.querySelector("[data-exn]").value.trim()})).filter(x=>x.a)}
 function exSet(list){$("exrows").innerHTML="";(list||[]).forEach(x=>exRow(x));exSync()}
-function clearForm(){["fc","fv","fe","fn"].forEach(i=>$(i).value="");$("fd").value=today;$("fh").textContent="تسجيل يوم جديد";exSet([])}
+function fsync(){const ns=$("fns").checked;if(ns)$("fnv").checked=true;$("fnv").disabled=ns;$("fc").disabled=ns;$("fv").disabled=$("fnv").checked;fpv()}
+function fpv(){const nos=$("fns").checked,nov=$("fnv").checked,S=nos?0:num($("fc").value),V=nov?0:num($("fv").value),E=num($("fe").value),w=[];
+ if(!nos&&!S)w.push("اكتب إجمالي المبيعات أو علّم «مفيش مبيعات اليوم ده».");
+ if(!nov&&!V)w.push("اكتب الفيزا أو علّم «مفيش فيزا اليوم ده».");
+ if(V>S)w.push("الفيزا أكبر من إجمالي المبيعات.");
+ const N=S-E,C=N-V;
+ $("fpv").innerHTML=(S||E||V?`الصافي <b>${f(N)}</b> = كاش في الدرج <b style="color:${C<0?"var(--bad)":"var(--sales)"}">${f(C)}</b> + فيزا <b style="color:var(--exp)">${f(V)}</b>`:"")+(w.length?`<div style="color:var(--bad);margin-top:${S||E||V?6:0}px">⚠ ${w.join(" ")}</div>`:"")}
+function clearForm(){["fc","fv","fe","fn"].forEach(i=>$(i).value="");$("fns").checked=$("fnv").checked=false;$("fd").value=today;$("fh").textContent="تسجيل يوم جديد";exSet([]);fsync()}
+["fc","fv","fe"].forEach(i=>$(i).addEventListener("input",fpv));$("fns").onchange=$("fnv").onchange=fsync;fsync();
 $("fd").value=today;$("ad").value=today;
 $("exadd").onclick=()=>{exRow({});exSync()};
 $("exclr").onclick=()=>exSet([]);
@@ -504,7 +524,11 @@ $("save").onclick=async()=>{
  const date=$("fd").value;if(!date){flash("fok","اختار التاريخ الأول.");return}
  if(noWrite(date.slice(0,7),"fok"))return;
  const exps=exRead();
- try{await db.collection("days").doc(date).set({date,cash:num($("fc").value),visa:num($("fv").value),exp:exps.length?exps.reduce((x,y)=>x+y.a,0):num($("fe").value),note:$("fn").value.trim(),exps});month=date.slice(0,7);flash("fok","اتحفظ يوم "+date);clearForm()}catch(e){flash("fok","الحفظ فشل: ممكن صلاحيتك للعرض بس.")}
+ const nos=$("fns").checked,nov=nos||$("fnv").checked,S0=nos?0:num($("fc").value),V0=nov?0:num($("fv").value);
+ if(!nos&&!S0){flash("fok","ما كتبتش المبيعات — اكتبها أو علّم «مفيش مبيعات اليوم ده».");$("fc").focus();return}
+ if(!nov&&!V0){flash("fok","ما كتبتش الفيزا — اكتبها أو علّم «مفيش فيزا اليوم ده».");$("fv").focus();return}
+ if(V0>S0){flash("fok","الفيزا أكبر من إجمالي المبيعات، راجع الأرقام.");return}
+ try{await db.collection("days").doc(date).set({date,cash:S0-V0,visa:V0,nos,nov,exp:exps.length?exps.reduce((x,y)=>x+y.a,0):num($("fe").value),note:$("fn").value.trim(),exps});month=date.slice(0,7);flash("fok","اتحفظ يوم "+date);clearForm()}catch(e){flash("fok","الحفظ فشل: ممكن صلاحيتك للعرض بس.")}
 };
 $("clr").onclick=clearForm;
 $("asave").onclick=async()=>{
@@ -517,7 +541,7 @@ document.addEventListener("click",async e=>{
  try{
  if(t.dataset.x){const d0=days.find(x=>x.id===t.dataset.x);if(noWrite(d0&&d0.date?d0.date.slice(0,7):month))return;if(twice(t))await db.collection("days").doc(t.dataset.x).delete()}
  if(t.dataset.ax){const a0=advs.find(x=>x.id===t.dataset.ax);if(noWrite(a0&&a0.date?a0.date.slice(0,7):month))return;if(twice(t))await db.collection("advances").doc(t.dataset.ax).delete()}
- if(t.dataset.e){const d=days.find(x=>x.id===t.dataset.e);if(d){$("fd").value=d.date;$("fc").value=d.cash||"";$("fv").value=d.visa||"";$("fe").value=d.exp||"";$("fn").value=d.note||"";exSet(d.exps||[]);$("fh").textContent="تعديل يوم "+d.date;show("b")}}
+ if(t.dataset.e){const d=days.find(x=>x.id===t.dataset.e);if(d){$("fd").value=d.date;$("fc").value=(num(d.cash)+num(d.visa))||"";$("fv").value=d.visa||"";$("fns").checked=d.nos!==undefined?!!d.nos:(num(d.cash)+num(d.visa))===0;$("fnv").checked=d.nov!==undefined?!!d.nov:num(d.visa)===0;$("fe").value=d.exp||"";$("fn").value=d.note||"";exSet(d.exps||[]);fsync();$("fh").textContent="تعديل يوم "+d.date;show("b")}}
  if(t.dataset.ae){const a=advs.find(x=>x.id===t.dataset.ae);if(a){editAdv=a.id;$("an").value=a.name;$("aa").value=a.amount;$("ad").value=a.date||today;$("at").value=a.note||"";show("d");$("aok").textContent="بتعدّل سلفة، دوس حفظ عشان تتثبت."}}
  if(t.dataset.er){const e=emps.find(x=>x.id===t.dataset.er);if(e){editEmp=e.id;$("en").value=e.name;$("eadd").textContent="حفظ الاسم الجديد";show("e")}}
  if(t.dataset.qa||t.dataset.qs){const id=t.dataset.qa||t.dataset.qs,e=emps.find(x=>x.id===id),inp=document.querySelector('[data-qi="'+id+'"]'),raw=inp?inp.value.trim():"",v=num(raw),isSet=!!t.dataset.qs;
@@ -582,7 +606,7 @@ $("rsave").onclick=async()=>{
 $("bk").onclick=async()=>{
  if(typeof XLSX==="undefined"){alert("مكتبة Excel ماتحمّلتش. اتأكد من الإنترنت.");return}
  const wb=XLSX.utils.book_new(),add=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r.length?r:[{"":""}]),n),nm=id=>(emps.find(e=>e.id===id)||{}).name||id;
- add("اليومية",days.slice().sort((a,b)=>a.date<b.date?-1:1).map(d=>({"التاريخ":d.date,"كاش":num(d.cash),"فيزا":num(d.visa),"مصروفات":num(d.exp),"الصافي":tot(d)-num(d.exp),"ملاحظات":d.note||""})));
+ add("اليومية",days.slice().sort((a,b)=>a.date<b.date?-1:1).map(d=>({"التاريخ":d.date,"إجمالي المبيعات":tot(d),"منها فيزا":num(d.visa),"مصروفات":num(d.exp),"الصافي":tot(d)-num(d.exp),"كاش في الدرج":tot(d)-num(d.exp)-num(d.visa),"ملاحظات":d.note||""})));
  add("تفصيل المصروفات",expItems(days).map(x=>({"التاريخ":x.date||"","البند":x.c,"المبلغ":x.a,"ملاحظة":x.n})));
  add("السلفيات",advs.map(a=>({"التاريخ":a.date||"","الموظف":a.name,"المبلغ":num(a.amount),"ملاحظة":a.note||""})));
  add("الموظفين",emps.map(e=>({"الاسم":e.name,"المرتب الشهري":num(e.salary),"مشي من شهر":e.left||""})));
@@ -598,9 +622,9 @@ function doPrint(html){const a=$("printArea");a.innerHTML=html;document.body.cla
 function printSlip(id){const r=PR.find(x=>x.e.id===id);if(!r)return;const e=r.e,mo=x=>x.date?x.date.slice(0,7)===month:true,A=advs.filter(a=>a.name===e.name&&mo(a)),Dx=ded.filter(a=>a.name===e.name&&mo(a)),Bx=bon.filter(a=>a.name===e.name&&mo(a));
  const list=arr=>arr.length?`<table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>السبب</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${x.date||""}</td><td>${f(x.amount)}</td><td>${esc(x.note||"—")}${x.days?` <small>(${DL[x.days]||x.days+" يوم"})</small>`:""}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(arr.reduce((a,b)=>a+num(b.amount),0))}</th><th></th></tr></tfoot></table>`:"<p>—</p>";
  doPrint(`${phead("كشف مرتب")}<p>الموظف: <b>${esc(e.name)}</b> &nbsp; الشهر: <b>${mlabel(month)}</b></p><table><tr><th>المرتب الشهري</th><td>${f(r.s)}</td><th>أيام الشغل</th><td>${r.w?r.w.days:"كل الشهر"}</td></tr><tr><th>المرتب المستحق</th><td>${f(r.base)}</td><th>الصافي</th><td><b>${f(r.net)}</b></td></tr></table><h2>السلف</h2>${list(A)}<h2>الخصومات</h2>${list(Dx)}<h2>الزيادات</h2>${list(Bx)}<p>حالة الدفع: <b>${r.pd?"اتدفع "+(r.pd.date||""):"لم يُدفع بعد"}</b></p><div class="sig"><span>توقيع الموظف: ..................</span><span>توقيع المسؤول: ..................</span></div>`)}
-function monthReport(){const D=days.filter(inM).sort((a,b)=>a.date<b.date?-1:1),S=D.reduce((x,d)=>x+tot(d),0),E=D.reduce((x,d)=>x+num(d.exp),0);const cp=capOf(month);
+function monthReport(){const D=days.filter(inM).sort((a,b)=>a.date<b.date?-1:1),S=D.reduce((x,d)=>x+tot(d),0),E=D.reduce((x,d)=>x+num(d.exp),0),V=D.reduce((x,d)=>x+num(d.visa),0);const cp=capOf(month);
  const {m:cm,s:cs}=catSum(D),un=Math.max(0,E-cs),crows=[...CATS.map(c=>[c,cm[c]||0]).filter(x=>x[1]>0),...(un>0?[["غير مصنف",un]]:[])].sort((a,b)=>b[1]-a[1]),it=expItems(D);
- doPrint(`${phead("كشف شهر "+mlabel(month))}<p>تاريخ الطباعة: ${today}</p><h2>الملخص</h2><table><tr><th>إجمالي المبيعات</th><td>${f(S)}</td><th>المصروفات</th><td>${f(E)}</td><th>الصافي</th><td>${f(S-E)}</td></tr></table><h2>المرتبات</h2><table><thead><tr><th>الموظف</th><th>المرتب</th><th>المستحق</th><th>السلف</th><th>الخصومات</th><th>الزيادات</th><th>الصافي</th><th>الدفع</th></tr></thead><tbody>${PR.map(r=>`<tr><td>${esc(r.e.name)}</td><td>${f(r.s)}</td><td>${f(r.base)}</td><td>${f(r.a)}</td><td>${f(r.d)}</td><td>${f(r.b)}</td><td><b>${f(r.net)}</b></td><td>${r.pd?"اتدفع":"لسه"}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(PR.reduce((a,r)=>a+num(r.s),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.base),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.a),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.d),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.b),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.net),0))}</th><th></th></tr></tfoot></table><h2>اليومية</h2><table><thead><tr><th>التاريخ</th><th>كاش</th><th>فيزا</th><th>مصروفات</th><th>الصافي</th><th>ملاحظات</th></tr></thead><tbody>${D.map(d=>`<tr><td>${d.date}</td><td>${f(d.cash)}</td><td>${f(d.visa)}</td><td>${f(d.exp)}</td><td>${f(tot(d)-num(d.exp))}</td><td>${esc(d.note)}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th colspan="2">${f(S)}</th><th>${f(E)}</th><th>${f(S-E)}</th><th></th></tr></tfoot></table>${crows.length?`<h2>المصروفات حسب البند</h2><table><thead><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr></thead><tbody>${crows.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${f(v)}</td><td>${E?Math.round(v/E*100):0}%</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(E)}</th><th></th></tr></tfoot></table>`:""}${it.length?`<h2>تفصيل المصروفات</h2><table><thead><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${it.map(x=>`<tr><td>${x.date||""}</td><td>${esc(x.c)}</td><td>${f(x.a)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`:""}<div style="${(cp.has||cp.outs.length)?'':'display:none'}"><div class="pb"></div>${phead("العهدة")}<p>الشهر: <b>${mlabel(month)}</b> &nbsp;|&nbsp; عهدة الشهر: <b>${f(cp.open)}</b> &nbsp;|&nbsp; المصروف منها: <b>${f(cp.spent)}</b> &nbsp;|&nbsp; المتبقي: <b>${f(cp.left)}</b></p><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${cp.outs.length?cp.outs.map(o=>`<tr><td>${o.date||""}</td><td>${f(o.amount)}</td><td>${esc(o.note)}</td></tr>`).join(""):'<tr><td colspan="3">—</td></tr>'}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(cp.spent)}</th><th></th></tr></tfoot></table><div class="sig"><span>توقيع المسؤول: ..................</span></div></div>`)}
+ doPrint(`${phead("كشف شهر "+mlabel(month))}<p>تاريخ الطباعة: ${today}</p><h2>الملخص</h2><table><tr><th>إجمالي المبيعات</th><td>${f(S)}</td><th>المصروفات</th><td>${f(E)}</td><th>الصافي</th><td>${f(S-E)}</td></tr><tr><th>كاش في الدرج</th><td>${f(S-E-V)}</td><th>فيزا</th><td>${f(V)}</td><th></th><td></td></tr></table><h2>المرتبات</h2><table><thead><tr><th>الموظف</th><th>المرتب</th><th>المستحق</th><th>السلف</th><th>الخصومات</th><th>الزيادات</th><th>الصافي</th><th>الدفع</th></tr></thead><tbody>${PR.map(r=>`<tr><td>${esc(r.e.name)}</td><td>${f(r.s)}</td><td>${f(r.base)}</td><td>${f(r.a)}</td><td>${f(r.d)}</td><td>${f(r.b)}</td><td><b>${f(r.net)}</b></td><td>${r.pd?"اتدفع":"لسه"}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(PR.reduce((a,r)=>a+num(r.s),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.base),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.a),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.d),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.b),0))}</th><th>${f(PR.reduce((a,r)=>a+num(r.net),0))}</th><th></th></tr></tfoot></table><h2>اليومية</h2><table><thead><tr><th>التاريخ</th><th>إجمالي المبيعات</th><th>منها فيزا</th><th>مصروفات</th><th>الصافي</th><th>كاش في الدرج</th><th>ملاحظات</th></tr></thead><tbody>${D.map(d=>`<tr><td>${d.date}</td><td>${f(tot(d))}</td><td>${f(d.visa)}</td><td>${f(d.exp)}</td><td>${f(tot(d)-num(d.exp))}</td><td>${f(tot(d)-num(d.exp)-num(d.visa))}</td><td>${esc(d.note)}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(S)}</th><th>${f(V)}</th><th>${f(E)}</th><th>${f(S-E)}</th><th>${f(S-E-V)}</th><th></th></tr></tfoot></table>${crows.length?`<h2>المصروفات حسب البند</h2><table><thead><tr><th>البند</th><th>المبلغ</th><th>النسبة</th></tr></thead><tbody>${crows.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${f(v)}</td><td>${E?Math.round(v/E*100):0}%</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(E)}</th><th></th></tr></tfoot></table>`:""}${it.length?`<h2>تفصيل المصروفات</h2><table><thead><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${it.map(x=>`<tr><td>${x.date||""}</td><td>${esc(x.c)}</td><td>${f(x.a)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`:""}<div style="${(cp.has||cp.outs.length)?'':'display:none'}"><div class="pb"></div>${phead("العهدة")}<p>الشهر: <b>${mlabel(month)}</b> &nbsp;|&nbsp; عهدة الشهر: <b>${f(cp.open)}</b> &nbsp;|&nbsp; المصروف منها: <b>${f(cp.spent)}</b> &nbsp;|&nbsp; المتبقي: <b>${f(cp.left)}</b></p><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${cp.outs.length?cp.outs.map(o=>`<tr><td>${o.date||""}</td><td>${f(o.amount)}</td><td>${esc(o.note)}</td></tr>`).join(""):'<tr><td colspan="3">—</td></tr>'}</tbody><tfoot><tr><th>الإجمالي</th><th>${f(cp.spent)}</th><th></th></tr></tfoot></table><div class="sig"><span>توقيع المسؤول: ..................</span></div></div>`)}
 $("prm").onclick=monthReport;
 $("mnew").onchange=e=>{const v=e.target.value;if(v){xm.push(v);month=v;render()}e.target.value=""};
 
