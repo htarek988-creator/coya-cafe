@@ -1160,7 +1160,7 @@ async function prAllPDF(){
  if(typeof html2canvas==="undefined"||!window.jspdf||!window.jspdf.jsPDF){alert("مكتبة تحويل الـPDF ماتحمّلتش. اتأكد من الإنترنت وحاول تاني.");return}
  const oldTxt=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز...";
  const pa=$("printArea"),oldStyle=pa.getAttribute("style")||"",oldHtml=pa.innerHTML;
- pa.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:718px;background:#fff;color:#000;direction:rtl;padding:8mm;font-size:12px;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;z-index:-1";
+ pa.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:718px;background:#fff;color:#000;direction:rtl;font-size:12px;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;z-index:-1";
  const used={};let done=0;
  try{
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
@@ -1169,9 +1169,9 @@ async function prAllPDF(){
    pa.innerHTML=slipHTML(r);
    const canvas=await html2canvas(pa,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
    const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
-   const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=8,iw=pw-m*2,ppm=canvas.width/iw,pageH=Math.floor((ph-m*2)*ppm);
-   let y=0,first=true;
-   while(y<canvas.height){const h=Math.min(pageH,canvas.height-y),c=document.createElement("canvas");c.width=canvas.width;c.height=h;c.getContext("2d").drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);if(!first)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.95),"JPEG",m,m,iw,h/ppm);y+=h;first=false}
+   const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=8,iw=pw-m*2;
+   const fullH=canvas.height/canvas.width*iw,maxH=Math.min(ph-m*2,iw*1010/718),fit=Math.min(1,maxH/fullH),w=iw*fit,h=fullH*fit;
+   pdf.addImage(canvas.toDataURL("image/jpeg",.95),"JPEG",m+(iw-w)/2,m,w,h);
    let base=(r.e.name||"موظف").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim()||"موظف";
    let name=base+" - "+mlabel(month)+".pdf",k=2;while(used[name])name=base+" - "+mlabel(month)+" ("+(k++)+").pdf";used[name]=1;
    const blob=pdf.output("blob");
