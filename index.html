@@ -815,7 +815,9 @@ body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [da
 <div><label for="bnote">السبب (مطلوب)</label><input id="bnote" placeholder="مثلاً: مكافأة / شغل إضافي"></div>
 <div><button class="btn" id="bsave">حفظ الزيادة</button></div></div>
 <div class="msg" id="bpv"></div><div class="ok" id="bok"></div></div>
-<div class="box tw"><h2>مرتبات الشهر</h2><table><thead><tr><th>الموظف</th><th>المرتب الشهري</th><th>أيام الشغل (اختياري)</th><th class="n">المرتب المستحق</th><th class="n">السلف</th><th class="n">الخصومات</th><th class="n">الزيادات</th><th class="n">الصافي</th><th>الدفع</th></tr></thead><tbody id="prow"></tbody><tfoot id="pfoot"></tfoot></table><p class="msg">المرتب المستحق = المرتب الشهري، أو (أيام الشغل × قيمة اليوم) لو كتبت أيام الشغل. الصافي = المستحق − السلف − الخصومات + الزيادات. قيمة اليوم = المرتب ÷ 30. لو كتبت أيام الشغل متسجلش خصم أيام تاني عشان ميتحسبش مرتين.</p></div>
+<div class="box tw"><h2>مرتبات الشهر</h2>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><button class="btn g" id="prall" type="button">كشف الكل (PDF)</button><span class="msg" id="prallst"></span></div>
+<table><thead><tr><th>الموظف</th><th>المرتب الشهري</th><th>أيام الشغل (اختياري)</th><th class="n">المرتب المستحق</th><th class="n">السلف</th><th class="n">الخصومات</th><th class="n">الزيادات</th><th class="n">الصافي</th><th>الدفع</th></tr></thead><tbody id="prow"></tbody><tfoot id="pfoot"></tfoot></table><p class="msg">المرتب المستحق = المرتب الشهري، أو (أيام الشغل × قيمة اليوم) لو كتبت أيام الشغل. الصافي = المستحق − السلف − الخصومات + الزيادات. قيمة اليوم = المرتب ÷ 30. لو كتبت أيام الشغل متسجلش خصم أيام تاني عشان ميتحسبش مرتين.</p></div>
 <div class="box tw"><h2>سجل الخصومات</h2><table><thead><tr><th>التاريخ</th><th>الموظف</th><th class="n">الأيام</th><th class="n">المبلغ</th><th>السبب</th><th></th></tr></thead><tbody id="drows"></tbody></table></div>
 <div class="box tw"><h2>سجل الزيادات</h2><table><thead><tr><th>التاريخ</th><th>الموظف</th><th class="n">الأيام</th><th class="n">المبلغ</th><th>السبب</th><th></th></tr></thead><tbody id="brows"></tbody></table></div>
 </section>
@@ -843,6 +845,9 @@ body.locked [data-x],body.locked [data-ax],body.locked [data-ae],body.locked [da
 <script>(function(){var a=document.querySelector(".brand img"),b=document.querySelector(".loginlogo");if(a&&b)b.src=a.src})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1129,16 +1134,57 @@ $("bk").onclick=async()=>{
 function phead(t){const im=document.querySelector(".brand img");return `<div class="phead"><img src="${im?im.src:""}" alt="coya café"><h1>${t}</h1></div>`}
 function kOf(html){const a=$("printArea");a.style.zoom="";a.innerHTML=html;const keep=a.getAttribute("style")||"";a.style.cssText="display:block;position:absolute;visibility:hidden;left:-99999px;top:0;width:718px";const hh=a.scrollHeight;a.removeAttribute("style");if(keep)a.setAttribute("style",keep);return Math.min(1,1010/Math.max(hh,1))}
 function doPrint(html,fl){const a=$("printArea"),k=Math.max(fl||.5,kOf(html));a.style.zoom=k<1?k.toFixed(3):"";document.body.classList.add("printing");const done=()=>{a.innerHTML="";a.style.zoom="";document.body.classList.remove("printing");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);setTimeout(()=>window.print(),80)}
-function printSlip(id){const r=PR.find(x=>x.e.id===id);if(!r)return;const e=r.e,mo=x=>x.date?x.date.slice(0,7)===month:true,A=advs.filter(a=>a.name===e.name&&mo(a)),Dx=ded.filter(a=>a.name===e.name&&mo(a)),Bx=bon.filter(a=>a.name===e.name&&mo(a));
+function slipHTML(r){const e=r.e,mo=x=>x.date?x.date.slice(0,7)===month:true,A=advs.filter(a=>a.name===e.name&&mo(a)),Dx=ded.filter(a=>a.name===e.name&&mo(a)),Bx=bon.filter(a=>a.name===e.name&&mo(a));
  const sum=arr=>arr.reduce((a,b)=>a+num(b.amount),0);
  const list=(t,arr)=>arr.length?`<h2>${t}</h2><table><thead><tr><th>التاريخ</th><th class="n">المبلغ</th><th>السبب / ملاحظة</th></tr></thead><tbody>${arr.slice().sort((a,b)=>(a.date||"")<(b.date||"")?-1:1).map(x=>`<tr><td>${x.date||"—"}</td><td class="n">${f(x.amount)}</td><td>${esc(x.note||"—")}${x.days?` <small>(${DL[x.days]||x.days+" يوم"})</small>`:""}</td></tr>`).join("")}</tbody><tfoot><tr><th>الإجمالي</th><th class="n">${f(sum(arr))}</th><th></th></tr></tfoot></table>`:"";
- doPrint(`<div class="slip">${phead("كشف مرتب")}
+ return `<div class="slip">${phead("كشف مرتب")}
 <div class="meta"><span></span><span>تاريخ الطباعة: <b>${today}</b></span></div>
 <table class="info"><tr><th>الموظف</th><td><b>${esc(e.name)}</b></td><th>الشهر</th><td>${mlabel(month)}</td></tr><tr><th>أيام الشغل</th><td>${r.w?r.w.days+" يوم":"كل الشهر"}</td><th>حالة الدفع</th><td>${r.pd?"اتدفع "+(r.pd.date||""):"لم يُدفع بعد"}</td></tr></table>
 <h2>حساب المرتب</h2>
 <table class="calc"><tbody><tr><th>المرتب الشهري</th><td class="n">${f(r.s)}</td></tr><tr><th>المرتب المستحق (حسب أيام الشغل)</th><td class="n">${f(r.base)}</td></tr><tr><th>(−) السلف</th><td class="n">${f(r.a)}</td></tr><tr><th>(−) الخصومات</th><td class="n">${f(r.d)}</td></tr><tr><th>(+) الزيادات</th><td class="n">${f(r.b)}</td></tr><tr class="tot"><th>صافي المستحق</th><td class="n">${f(r.net)}</td></tr></tbody></table>
 ${list("السلف",A)}${list("الخصومات",Dx)}${list("الزيادات",Bx)}
-<div class="sig"><span>توقيع الموظف</span><span>توقيع المسؤول</span></div></div>`)}
+<div class="sig"><span>توقيع الموظف</span><span>توقيع المسؤول</span></div></div>`}
+function printSlip(id){const r=PR.find(x=>x.e.id===id);if(!r)return;doPrint(slipHTML(r))}
+async function prAllPDF(){
+ const st=$("prallst"),btn=$("prall"),list=PR.slice();
+ if(!list.length){st.textContent="مفيش موظفين في الشهر ده.";return}
+ let dir=null,zip=null;
+ if(typeof window.showDirectoryPicker==="function"){
+  try{dir=await window.showDirectoryPicker({mode:"readwrite"})}
+  catch(e){if(e&&e.name==="AbortError")return;dir=null}
+ }
+ if(!dir){
+  if(typeof JSZip==="undefined"){alert("المتصفح مش بيدعم اختيار فولدر، ومكتبة الضغط ماتحمّلتش. استخدم Chrome أو Edge.");return}
+  zip=new JSZip();
+ }
+ if(typeof html2canvas==="undefined"||!window.jspdf||!window.jspdf.jsPDF){alert("مكتبة تحويل الـPDF ماتحمّلتش. اتأكد من الإنترنت وحاول تاني.");return}
+ const oldTxt=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز...";
+ const pa=$("printArea"),oldStyle=pa.getAttribute("style")||"",oldHtml=pa.innerHTML;
+ pa.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:718px;background:#fff;color:#000;direction:rtl;padding:8mm;font-size:12px;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;z-index:-1";
+ const used={};let done=0;
+ try{
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  for(const r of list){
+   st.textContent="بجهّز "+(done+1)+" من "+list.length+": "+r.e.name;
+   pa.innerHTML=slipHTML(r);
+   const canvas=await html2canvas(pa,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+   const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+   const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=8,iw=pw-m*2,ppm=canvas.width/iw,pageH=Math.floor((ph-m*2)*ppm);
+   let y=0,first=true;
+   while(y<canvas.height){const h=Math.min(pageH,canvas.height-y),c=document.createElement("canvas");c.width=canvas.width;c.height=h;c.getContext("2d").drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);if(!first)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.95),"JPEG",m,m,iw,h/ppm);y+=h;first=false}
+   let base=(r.e.name||"موظف").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim()||"موظف";
+   let name=base+" - "+mlabel(month)+".pdf",k=2;while(used[name])name=base+" - "+mlabel(month)+" ("+(k++)+").pdf";used[name]=1;
+   const blob=pdf.output("blob");
+   if(dir){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close()}
+   else zip.file(name,await blob.arrayBuffer());
+   done++;
+  }
+  if(zip){st.textContent="بضغط ملفات الـPDF...";const blob=await zip.generateAsync({type:"blob"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="كشوف المرتبات - "+mlabel(month)+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);st.textContent="تم تنزيل "+done+" كشف في ملف ZIP."}
+  else st.textContent="تم حفظ "+done+" كشف PDF في الفولدر اللي اخترته.";
+ }catch(e){console.error(e);st.textContent="حصل خطأ: "+(e&&e.message?e.message:e)}
+ finally{pa.innerHTML=oldHtml;if(oldStyle)pa.setAttribute("style",oldStyle);else pa.removeAttribute("style");btn.disabled=false;btn.textContent=oldTxt}
+}
+$("prall").onclick=prAllPDF;
 
 function itTab(it){const T=arr=>`<table><thead><tr><th class="n">يوم</th><th>البند</th><th class="n">المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${arr.map(x=>`<tr><td class="n">${x.date?+x.date.slice(8):""}</td><td>${esc(x.c)}</td><td class="n">${f(x.a)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`;if(it.length<=12)return T(it);const m=Math.ceil(it.length/2);return `<div class="two">${T(it.slice(0,m))}${T(it.slice(m))}</div>`}
 function expReport(){const D=days.filter(inM).sort((a,b)=>a.date<b.date?-1:1),it=expItems(D),E=D.reduce((x,d)=>x+num(d.exp),0);
